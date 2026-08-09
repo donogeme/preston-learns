@@ -116,6 +116,31 @@ Preston helps count ladders, hoses, and rescued cats.
 ### Story 3: "Preston Helps the Garbage Truck" (later)
 Addition/subtraction with trash bags on the route.
 
+## ✨ Story Maker (generator)
+
+`stories/story-maker/` — an on-demand generator that writes brand-new short
+stories for Preston to read.
+
+- **Reading level:** easy English, words a 3-4 year old can sound out, short
+  sentences, lots of repetition.
+- **Input:** a story subject, optional characters, and a positive value/lesson
+  (being brave, sharing, being kind, …).
+- **Arc:** happy start → small gentle problem → warm ending that shows the
+  lesson, kept light-hearted to keep him turning pages.
+- **Visuals:** an emoji scene per page (no image API needed).
+- **Reading aids:** a 🔊 read-aloud button and tap-any-word-to-hear-it. Pure
+  reading — no quizzes or games.
+- **Library:** every story is **saved by default** (per device) and can be
+  reread or **removed** anytime.
+
+### Setup (one time per device)
+
+Story Maker calls the [OpenRouter](https://openrouter.ai/keys) API from the
+browser. Open **⚙️ Setup** in the Story Maker, paste your OpenRouter API key,
+and pick a model (default `openai/gpt-4o-mini`). The key and saved stories live
+in that device's `localStorage` only — nothing is sent to any server except
+OpenRouter when generating. Repeat on each device you want to use.
+
 ## Audio Assets Needed
 
 ### From Grandparents (authentic!)
@@ -136,10 +161,14 @@ Addition/subtraction with trash bags on the route.
 preston-learns/
 ├── index.html          # Main entry
 ├── stories/
-│   └── fruit-stand/
+│   ├── fruit-stand/
+│   │   ├── index.html
+│   │   ├── story.js
+│   │   └── pages/
+│   └── story-maker/        # ✨ AI story generator (OpenRouter)
 │       ├── index.html
-│       ├── story.js
-│       └── pages/
+│       ├── story-maker.js
+│       └── story-maker.css
 ├── assets/
 │   ├── images/
 │   │   ├── color/      # Full color versions

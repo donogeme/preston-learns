@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Story Maker | Preston Learns</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="story-maker.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ MAKER VIEW (form + library + settings) ============ -->
+    <div id="maker-view">
+      <div class="storybook-header">
+        <button class="home-btn" onclick="goHome()">🏠 Home</button>
+        <button class="home-btn settings-toggle" onclick="toggleSettings()">⚙️ Setup</button>
+      </div>
+
+      <header class="header">
+        <h1>✨ Story Maker</h1>
+        <p class="subtitle">Make a new story for Preston to read!</p>
+      </header>
+
+      <!-- Setup / API settings -->
+      <section id="settings-panel" class="sm-card" style="display:none;">
+        <h2>⚙️ Setup (one time per device)</h2>
+        <p class="sm-help">
+          Story Maker uses <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a>
+          to write stories. Paste your key below. It is saved <strong>only on this device</strong>.
+        </p>
+        <label class="sm-label">OpenRouter API key</label>
+        <input id="api-key" class="sm-input" type="password" placeholder="sk-or-..." autocomplete="off">
+        <label class="sm-label">Model</label>
+        <input id="model" class="sm-input" type="text" list="model-list" placeholder="openai/gpt-4o-mini">
+        <datalist id="model-list">
+          <option value="openai/gpt-4o-mini"></option>
+          <option value="google/gemini-2.0-flash-001"></option>
+          <option value="anthropic/claude-3.5-haiku"></option>
+          <option value="meta-llama/llama-3.3-70b-instruct"></option>
+        </datalist>
+        <div class="sm-row">
+          <button class="nav-btn next" onclick="saveSettings()">Save Setup ✓</button>
+        </div>
+        <p id="settings-status" class="sm-status"></p>
+      </section>
+
+      <!-- Create form -->
+      <section class="sm-card">
+        <h2>📖 New Story</h2>
+
+        <label class="sm-label">What is the story about?</label>
+        <input id="in-subject" class="sm-input" type="text" placeholder="a puppy who is scared of the dark">
+
+        <label class="sm-label">Who is in it? <span class="sm-optional">(optional)</span></label>
+        <input id="in-characters" class="sm-input" type="text" placeholder="Preston, a puppy named Max">
+
+        <label class="sm-label">Lesson or good value</label>
+        <select id="in-theme" class="sm-input">
+          <option value="being brave">Being brave</option>
+          <option value="being kind">Being kind</option>
+          <option value="sharing with friends">Sharing</option>
+          <option value="never giving up">Never giving up</option>
+          <option value="telling the truth">Telling the truth</option>
+          <option value="helping others">Helping others</option>
+          <option value="saying sorry">Saying sorry</option>
+          <option value="trying new things">Trying new things</option>
+          <option value="being patient">Being patient</option>
+          <option value="taking turns">Taking turns</option>
+          <option value="__custom">✏️ Something else…</option>
+        </select>
+        <input id="in-theme-custom" class="sm-input" type="text" placeholder="type your own lesson" style="display:none; margin-top:8px;">
+
+        <div class="sm-row">
+          <button id="generate-btn" class="nav-btn next big-btn" onclick="generateStory()">✨ Make My Story!</button>
+        </div>
+        <p id="gen-status" class="sm-status"></p>
+      </section>
+
+      <!-- Library -->
+      <section class="sm-card">
+        <h2>📚 Preston's Library</h2>
+        <p class="sm-help">Every story is saved here so you can read it again.</p>
+        <div id="library-list" class="library-list"></div>
+      </section>
+    </div>
+
+    <!-- ============ READER VIEW (renders a story) ============ -->
+    <div id="reader-view" style="display:none;">
+      <div class="storybook">
+        <div class="storybook-header">
+          <button class="home-btn" onclick="closeReader()">📚 Library</button>
+        </div>
+        <div class="progress" id="progress"></div>
+
+        <div class="story-page" id="story-content"></div>
+
+        <div class="nav-buttons">
+          <button class="nav-btn prev" id="prev-btn" onclick="prevPage()">⬅️ Back</button>
+          <button class="nav-btn next" id="next-btn" onclick="nextPage()">Next ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Celebration Modal -->
+    <div class="celebration" id="celebration" style="display: none;">
+      <div class="celebration-content">
+        <h2>🎉 The End!</h2>
+        <div class="stars">⭐⭐⭐</div>
+        <p id="celebration-lesson">Great reading, Preston!</p>
+        <br>
+        <button class="nav-btn next" onclick="closeReader()">📚 Back to Library</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="loading-overlay" style="display:none;">
+    <div class="loading-box">
+      <div class="loading-emoji">✨📖✨</div>
+      <p id="loading-text">Making your story…</p>
+    </div>
+  </div>
+
+  <script src="story-maker.js"></script>
+</body>
+</html>

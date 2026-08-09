@@ -116,6 +116,12 @@
           <h3>Magic E Adventure</h3>
           <p>Learn how E changes words!</p>
         </a>
+
+        <a href="stories/story-maker/index.html" class="story-card" id="card-story-maker">
+          <div class="emoji">✨📖✨</div>
+          <h3 id="card-story-maker-title">Story Maker</h3>
+          <p id="card-story-maker-desc">Make a brand new story to read!</p>
+        </a>
       </div>
     </main>
   </div>
@@ -195,7 +201,10 @@
       document.getElementById('card-baseball-title').textContent = m.cards.baseball.title;
       document.getElementById('card-baseball-desc').textContent = m.cards.baseball.desc;
       document.getElementById('card-baseball').href = m.cards.baseball.href;
-      
+
+      // Story Maker card carries the mode so its Home button returns here correctly
+      document.getElementById('card-story-maker').href = `stories/story-maker/index.html?mode=${mode}`;
+
       // Show story cards
       document.getElementById('story-cards').style.display = 'flex';
       document.getElementById('story-cards').style.flexDirection = 'column';
