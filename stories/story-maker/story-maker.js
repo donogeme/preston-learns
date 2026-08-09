@@ -19,6 +19,7 @@ const KEYS = {
   apiKey: 'storyMaker.apiKey',
   model: 'storyMaker.model',
   library: 'storyMaker.library',      // local fallback + offline cache
+  pending: 'storyMaker.pending',      // stories awaiting upload to the cloud
   supabaseUrl: 'storyMaker.supabaseUrl',
   supabaseKey: 'storyMaker.supabaseKey',
 };
@@ -44,6 +45,35 @@ function loadLocal() {
 
 function saveLocal(arr) {
   localStorage.setItem(KEYS.library, JSON.stringify(arr));
+}
+
+// Stories not yet confirmed in the cloud (made before Supabase was set up, or
+// while offline). Kept separate from the read cache so a cloud refresh never
+// silently drops them — they are uploaded on the next successful sync.
+function loadPending() {
+  try {
+    const a = JSON.parse(localStorage.getItem(KEYS.pending) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePending(arr) {
+  localStorage.setItem(KEYS.pending, JSON.stringify(arr));
+}
+
+// Merge story lists, de-duped by id (earlier lists win), newest first.
+// ISO timestamps sort chronologically as strings.
+function mergeById(...lists) {
+  const map = new Map();
+  for (const list of lists) {
+    for (const s of list) {
+      if (s && s.id && !map.has(s.id)) map.set(s.id, s);
+    }
+  }
+  return Array.from(map.values())
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
 
 // ---------- Supabase REST helpers ----------
@@ -96,9 +126,26 @@ const STORE = {
   async list() {
     if (supabaseOn()) {
       try {
-        const list = await sbList();
-        saveLocal(list); // keep an offline cache
-        return { list, source: 'cloud' };
+        const cloud = await sbList();
+        const cloudIds = new Set(cloud.map((s) => s.id));
+        // Heal: upload any pending (never-synced) stories the cloud is missing.
+        const stillPending = [];
+        for (const s of loadPending()) {
+          if (cloudIds.has(s.id)) continue; // already synced (maybe from another device)
+          try {
+            await sbAdd(s);
+            cloud.push(s);
+            cloudIds.add(s.id);
+          } catch {
+            stillPending.push(s); // keep it queued for next time
+          }
+        }
+        savePending(stillPending);
+        const view = mergeById(cloud, stillPending);
+        saveLocal(view); // refresh the offline cache
+        return stillPending.length
+          ? { list: view, source: 'local', warning: 'Some stories are saved only on this device. They will sync when the cloud is reachable.' }
+          : { list: view, source: 'cloud' };
       } catch {
         return { list: loadLocal(), source: 'local', warning: 'Could not reach the cloud. Showing this device\'s saved copy.' };
       }
@@ -110,20 +157,15 @@ const STORE = {
     if (supabaseOn()) {
       try {
         await sbAdd(story);
-        const local = loadLocal();
-        local.unshift(story);
-        saveLocal(local);
+        saveLocal(mergeById([story], loadLocal()));
         return { source: 'cloud' };
       } catch {
-        const local = loadLocal();
-        local.unshift(story);
-        saveLocal(local);
-        return { source: 'local', warning: 'Saved on this device — cloud sync failed. It will not appear on other devices yet.' };
+        savePending(mergeById([story], loadPending()));
+        saveLocal(mergeById([story], loadLocal()));
+        return { source: 'local', warning: 'Saved on this device — cloud sync failed. It will sync automatically when the cloud is reachable.' };
       }
     }
-    const local = loadLocal();
-    local.unshift(story);
-    saveLocal(local);
+    saveLocal(mergeById([story], loadLocal()));
     return { source: 'local' };
   },
 
@@ -135,6 +177,8 @@ const STORE = {
         return { source: 'local', warning: 'Could not remove from the cloud. Try again when online.' };
       }
     }
+    // Drop from both the queue and the cache so it never resurrects.
+    savePending(loadPending().filter((s) => s.id !== id));
     saveLocal(loadLocal().filter((s) => s.id !== id));
     return { source: supabaseOn() ? 'cloud' : 'local' };
   },
@@ -159,6 +203,7 @@ function toggleSettings() {
 }
 
 function saveSettings() {
+  const wasOn = supabaseOn(); // before writing the new values
   const key = document.getElementById('api-key').value.trim();
   const model = document.getElementById('model').value.trim() || DEFAULT_MODEL;
   const sbUrl = document.getElementById('supabase-url').value.trim().replace(/\/+$/, '');
@@ -167,6 +212,12 @@ function saveSettings() {
   localStorage.setItem(KEYS.model, model);
   localStorage.setItem(KEYS.supabaseUrl, sbUrl);
   localStorage.setItem(KEYS.supabaseKey, sbKey);
+
+  // Turning Supabase on for the first time: queue existing local stories so the
+  // next sync uploads them instead of the cloud refresh wiping them out.
+  if (supabaseOn() && !wasOn) {
+    savePending(mergeById(loadPending(), loadLocal()));
+  }
   const status = document.getElementById('settings-status');
   const where = supabaseOn() ? 'Stories will sync across devices ☁️' : 'Stories save on this device.';
   status.textContent = (key ? 'Saved ✓ ' : 'Saved (no OpenRouter key yet). ') + where;
@@ -366,8 +417,8 @@ async function renderLibrary() {
         ${s.lesson ? `<div class="lib-lesson">🌱 ${escapeHtml(s.lesson)}</div>` : ''}
       </div>
       <div class="lib-actions">
-        <button class="lib-btn read" onclick="openReader('${s.id}')">Read ▶</button>
-        <button class="lib-btn remove" onclick="removeStory('${s.id}')">Remove</button>
+        <button class="lib-btn read" data-action="read" data-id="${escapeHtml(s.id)}">Read ▶</button>
+        <button class="lib-btn remove" data-action="remove" data-id="${escapeHtml(s.id)}">Remove</button>
       </div>
     </div>
   `).join('');
@@ -522,6 +573,16 @@ function goHome() {
 
 // ---------- Init ----------
 document.addEventListener('DOMContentLoaded', () => {
+  // Delegated handler: story ids come from the (untrusted) cloud table, so they
+  // are carried in data attributes and never interpolated into executable HTML.
+  document.getElementById('library-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-id');
+    if (btn.getAttribute('data-action') === 'read') openReader(id);
+    else if (btn.getAttribute('data-action') === 'remove') removeStory(id);
+  });
+
   renderLibrary();
   if (!getKey()) {
     // Nudge first-time setup.
