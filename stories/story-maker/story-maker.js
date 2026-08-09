@@ -443,6 +443,18 @@ async function removeStory(id) {
 // ---------- Reader ----------
 let activeStory = null;
 let currentPage = 0;
+// Only one voice at a time: while true, taps on the speaker button and on words
+// are ignored until the current line/word finishes speaking.
+let speaking = false;
+
+// Stop any current speech and clear the busy state (used on page turn / close).
+function stopSpeaking() {
+  speaking = false;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  document.querySelectorAll('.word.speaking').forEach((w) => w.classList.remove('speaking'));
+  const btn = document.getElementById('read-aloud-btn');
+  if (btn) { btn.classList.remove('speaking'); btn.disabled = false; }
+}
 
 function openReader(id) {
   const story = libraryCache.find((s) => s.id === id);
@@ -457,7 +469,7 @@ function openReader(id) {
 
 function closeReader() {
   activeStory = null;
-  speechSynthesis.cancel();
+  stopSpeaking();
   document.getElementById('celebration').style.display = 'none';
   document.getElementById('reader-view').style.display = 'none';
   document.getElementById('maker-view').style.display = 'block';
@@ -484,7 +496,7 @@ function renderPage() {
   nextBtn.onclick = isLast ? showCelebration : nextPage;
   prevBtn.disabled = currentPage === 0;
   updateProgress();
-  speechSynthesis.cancel(); // stop any reading from the previous page
+  stopSpeaking(); // stop any reading from the previous page and reset the guard
 }
 
 // Wrap each word in a tappable span so a tap speaks just that word.
@@ -500,26 +512,34 @@ function wordSpans(text) {
 function speakWord(el) {
   const word = el.getAttribute('data-w');
   if (!word || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  document.querySelectorAll('.word.speaking').forEach((w) => w.classList.remove('speaking'));
+  if (speaking) return; // let the current voice finish first
+  speaking = true;
   el.classList.add('speaking');
   const u = new SpeechSynthesisUtterance(word);
   u.lang = 'en-US';
   u.rate = 0.7;
-  u.onend = () => el.classList.remove('speaking');
+  const done = () => { speaking = false; el.classList.remove('speaking'); };
+  u.onend = done;
+  u.onerror = done;
   speechSynthesis.speak(u);
 }
 
 function readPageAloud() {
   if (!activeStory || !('speechSynthesis' in window)) return;
+  if (speaking) return; // already reading — must finish the line before replay
   const page = activeStory.pages[currentPage];
   const btn = document.getElementById('read-aloud-btn');
-  speechSynthesis.cancel();
-  if (btn) btn.classList.add('speaking');
+  speaking = true;
+  if (btn) { btn.classList.add('speaking'); btn.disabled = true; }
   const u = new SpeechSynthesisUtterance(page.text);
   u.lang = 'en-US';
   u.rate = 0.8;
-  u.onend = () => { if (btn) btn.classList.remove('speaking'); };
+  const done = () => {
+    speaking = false;
+    if (btn) { btn.classList.remove('speaking'); btn.disabled = false; }
+  };
+  u.onend = done;
+  u.onerror = done;
   speechSynthesis.speak(u);
 }
 
@@ -545,7 +565,7 @@ function prevPage() {
 }
 
 function showCelebration() {
-  speechSynthesis.cancel();
+  stopSpeaking();
   const lesson = activeStory && activeStory.lesson ? activeStory.lesson : '';
   document.getElementById('celebration-lesson').textContent =
     lesson ? `🌱 ${lesson}` : 'Great reading, Preston!';

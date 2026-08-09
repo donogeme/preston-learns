@@ -198,6 +198,21 @@
   line-height: 1.2;
 }
 
+/* Smaller read-aloud button so it's a less tempting, less spammable target.
+   Overrides the shared 60px button just on the Story Maker reader. */
+.read-aloud-btn {
+  width: 42px;
+  height: 42px;
+  font-size: 1.25rem;
+  top: 12px;
+  right: 12px;
+}
+
+/* While a line is being read the button is disabled — show it's busy. */
+.read-aloud-btn:disabled {
+  cursor: default;
+}
+
 @media (max-width: 600px) {
   .story-text.reader-text { font-size: 1.5rem; }
   .reader-emoji { font-size: 4.5rem; }
