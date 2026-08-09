@@ -26,6 +26,8 @@
       <!-- Setup / API settings -->
       <section id="settings-panel" class="sm-card" style="display:none;">
         <h2>⚙️ Setup (one time per device)</h2>
+
+        <h3 class="sm-subhead">1. Writing the stories</h3>
         <p class="sm-help">
           Story Maker uses <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a>
           to write stories. Paste your key below. It is saved <strong>only on this device</strong>.
@@ -40,6 +42,20 @@
           <option value="anthropic/claude-3.5-haiku"></option>
           <option value="meta-llama/llama-3.3-70b-instruct"></option>
         </datalist>
+
+        <h3 class="sm-subhead">2. Saving stories across devices <span class="sm-optional">(optional)</span></h3>
+        <p class="sm-help">
+          Add a free <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase</a>
+          project to keep one shared library on every device. Copy the
+          <strong>Project URL</strong> and <strong>anon public key</strong> from
+          Supabase → Project Settings → API. Run the setup SQL once (see the
+          README). Leave these blank to just save on this device.
+        </p>
+        <label class="sm-label">Supabase Project URL</label>
+        <input id="supabase-url" class="sm-input" type="text" placeholder="https://xxxx.supabase.co" autocomplete="off">
+        <label class="sm-label">Supabase anon public key</label>
+        <input id="supabase-key" class="sm-input" type="password" placeholder="eyJhbGci..." autocomplete="off">
+
         <div class="sm-row">
           <button class="nav-btn next" onclick="saveSettings()">Save Setup ✓</button>
         </div>

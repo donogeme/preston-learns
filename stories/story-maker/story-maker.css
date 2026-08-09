@@ -16,6 +16,20 @@
   margin-bottom: 12px;
 }
 
+.sm-subhead {
+  color: var(--secondary);
+  font-size: 1.05rem;
+  margin: 22px 0 4px;
+  border-top: 2px solid #F0F0F0;
+  padding-top: 16px;
+}
+
+.sm-subhead:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 4px;
+}
+
 .sm-help {
   color: #666;
   font-size: 0.95rem;

@@ -130,16 +130,37 @@ stories for Preston to read.
 - **Visuals:** an emoji scene per page (no image API needed).
 - **Reading aids:** a 🔊 read-aloud button and tap-any-word-to-hear-it. Pure
   reading — no quizzes or games.
-- **Library:** every story is **saved by default** (per device) and can be
-  reread or **removed** anytime.
+- **Library:** every story is **saved by default** and can be reread or
+  **removed** anytime. With Supabase configured it's one shared library across
+  all your devices; without it, it falls back to that device's `localStorage`.
 
 ### Setup (one time per device)
 
-Story Maker calls the [OpenRouter](https://openrouter.ai/keys) API from the
-browser. Open **⚙️ Setup** in the Story Maker, paste your OpenRouter API key,
-and pick a model (default `openai/gpt-4o-mini`). The key and saved stories live
-in that device's `localStorage` only — nothing is sent to any server except
-OpenRouter when generating. Repeat on each device you want to use.
+Open **⚙️ Setup** in the Story Maker. There are two parts:
+
+**1. Writing the stories (required).** Paste your
+[OpenRouter](https://openrouter.ai/keys) API key and pick a model (default
+`openai/gpt-4o-mini`). The key is saved **only on this device's**
+`localStorage` and is only ever sent to OpenRouter when generating a story.
+
+**2. Saving across devices (optional — Supabase).** Add a free Supabase
+project to keep one shared library on every device:
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard).
+2. In **SQL Editor**, run the contents of [`supabase/schema.sql`](supabase/schema.sql) once.
+   It creates a `stories` table and opens it to the project's anon key.
+3. In **Project Settings → API**, copy the **Project URL** and the **anon
+   public key** into ⚙️ Setup, then Save.
+
+Now every story is written to Supabase and shows up on any device you set up.
+If the network is down, the reader falls back to that device's cached copy.
+
+**Security note:** this is a small family setup. The anon key acts as the
+shared secret — it lives only in each device's Setup panel and is **not**
+committed to this repo, so only devices you configure can read/write the
+library. The OpenRouter key never leaves the device and is never stored in
+Supabase. For stronger protection you can enable Supabase Auth and tighten the
+policies in `schema.sql` to check `auth.uid()`.
 
 ## Audio Assets Needed
 
@@ -169,6 +190,8 @@ preston-learns/
 │       ├── index.html
 │       ├── story-maker.js
 │       └── story-maker.css
+├── supabase/
+│   └── schema.sql          # Shared story-library table (run once)
 ├── assets/
 │   ├── images/
 │   │   ├── color/      # Full color versions

@@ -1,5 +1,5 @@
 // Story Maker — generates short, easy-to-read English stories for Preston (age 3-4)
-// using the OpenRouter API, renders them, and saves them to a per-device library.
+// using the OpenRouter API, renders them, and saves them to a story library.
 //
 // Design goals (from the request):
 //  - Words a 3-4 year old can read: short, simple, decodable, lots of repetition.
@@ -8,20 +8,31 @@
 //  - Emoji scene per page (no image API).
 //  - Pure reading: read-aloud + tap-a-word-to-hear-it, no quizzes.
 //  - Every story is saved by default; each can be removed.
+//
+// Storage: if a Supabase project is configured (in ⚙️ Setup), the library is
+// stored there so it syncs across devices. Otherwise it falls back to this
+// device's localStorage. The OpenRouter key always stays device-local — a
+// secret API key must never live in the shared library.
 
-// ---------- Storage ----------
+// ---------- Config (localStorage, per device) ----------
 const KEYS = {
   apiKey: 'storyMaker.apiKey',
   model: 'storyMaker.model',
-  library: 'storyMaker.library',
+  library: 'storyMaker.library',      // local fallback + offline cache
+  supabaseUrl: 'storyMaker.supabaseUrl',
+  supabaseKey: 'storyMaker.supabaseKey',
 };
 
 const DEFAULT_MODEL = 'openai/gpt-4o-mini';
 
 function getKey() { return localStorage.getItem(KEYS.apiKey) || ''; }
 function getModel() { return localStorage.getItem(KEYS.model) || DEFAULT_MODEL; }
+function getSupabaseUrl() { return (localStorage.getItem(KEYS.supabaseUrl) || '').replace(/\/+$/, ''); }
+function getSupabaseKey() { return localStorage.getItem(KEYS.supabaseKey) || ''; }
+function supabaseOn() { return !!(getSupabaseUrl() && getSupabaseKey()); }
 
-function loadLibrary() {
+// ---------- Local cache (also the offline fallback) ----------
+function loadLocal() {
   try {
     const raw = localStorage.getItem(KEYS.library);
     const arr = raw ? JSON.parse(raw) : [];
@@ -31,9 +42,107 @@ function loadLibrary() {
   }
 }
 
-function saveLibrary(arr) {
+function saveLocal(arr) {
   localStorage.setItem(KEYS.library, JSON.stringify(arr));
 }
+
+// ---------- Supabase REST helpers ----------
+// Table `stories`: id text primary key, data jsonb, created_at timestamptz.
+// The whole story object lives in `data`, so there are no columns to map.
+function sbHeaders(extra) {
+  const key = getSupabaseKey();
+  return Object.assign({
+    apikey: key,
+    Authorization: 'Bearer ' + key,
+  }, extra || {});
+}
+
+function rowToStory(row) {
+  const d = row.data || {};
+  return Object.assign({}, d, { id: row.id, createdAt: row.created_at });
+}
+
+async function sbList() {
+  const resp = await fetch(
+    getSupabaseUrl() + '/rest/v1/stories?select=id,data,created_at&order=created_at.desc',
+    { headers: sbHeaders() }
+  );
+  if (!resp.ok) throw new Error('list ' + resp.status);
+  const rows = await resp.json();
+  return rows.map(rowToStory);
+}
+
+async function sbAdd(story) {
+  const { id, createdAt, ...data } = story;
+  const resp = await fetch(getSupabaseUrl() + '/rest/v1/stories', {
+    method: 'POST',
+    headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+    body: JSON.stringify([{ id, data, created_at: createdAt }]),
+  });
+  if (!resp.ok) throw new Error('add ' + resp.status);
+}
+
+async function sbRemove(id) {
+  const resp = await fetch(
+    getSupabaseUrl() + '/rest/v1/stories?id=eq.' + encodeURIComponent(id),
+    { method: 'DELETE', headers: sbHeaders() }
+  );
+  if (!resp.ok) throw new Error('remove ' + resp.status);
+}
+
+// ---------- Unified library store (Supabase when configured, else local) ----------
+const STORE = {
+  // { list, source, warning } — source is 'cloud' | 'local'
+  async list() {
+    if (supabaseOn()) {
+      try {
+        const list = await sbList();
+        saveLocal(list); // keep an offline cache
+        return { list, source: 'cloud' };
+      } catch {
+        return { list: loadLocal(), source: 'local', warning: 'Could not reach the cloud. Showing this device\'s saved copy.' };
+      }
+    }
+    return { list: loadLocal(), source: 'local' };
+  },
+
+  async add(story) {
+    if (supabaseOn()) {
+      try {
+        await sbAdd(story);
+        const local = loadLocal();
+        local.unshift(story);
+        saveLocal(local);
+        return { source: 'cloud' };
+      } catch {
+        const local = loadLocal();
+        local.unshift(story);
+        saveLocal(local);
+        return { source: 'local', warning: 'Saved on this device — cloud sync failed. It will not appear on other devices yet.' };
+      }
+    }
+    const local = loadLocal();
+    local.unshift(story);
+    saveLocal(local);
+    return { source: 'local' };
+  },
+
+  async remove(id) {
+    if (supabaseOn()) {
+      try {
+        await sbRemove(id);
+      } catch {
+        return { source: 'local', warning: 'Could not remove from the cloud. Try again when online.' };
+      }
+    }
+    saveLocal(loadLocal().filter((s) => s.id !== id));
+    return { source: supabaseOn() ? 'cloud' : 'local' };
+  },
+};
+
+// In-memory copy of the last-rendered library, so the reader can open a story
+// without another round-trip.
+let libraryCache = [];
 
 // ---------- Settings panel ----------
 function toggleSettings() {
@@ -43,6 +152,8 @@ function toggleSettings() {
   if (!open) {
     document.getElementById('api-key').value = getKey();
     document.getElementById('model').value = getModel();
+    document.getElementById('supabase-url').value = getSupabaseUrl();
+    document.getElementById('supabase-key').value = getSupabaseKey();
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
@@ -50,11 +161,17 @@ function toggleSettings() {
 function saveSettings() {
   const key = document.getElementById('api-key').value.trim();
   const model = document.getElementById('model').value.trim() || DEFAULT_MODEL;
+  const sbUrl = document.getElementById('supabase-url').value.trim().replace(/\/+$/, '');
+  const sbKey = document.getElementById('supabase-key').value.trim();
   localStorage.setItem(KEYS.apiKey, key);
   localStorage.setItem(KEYS.model, model);
+  localStorage.setItem(KEYS.supabaseUrl, sbUrl);
+  localStorage.setItem(KEYS.supabaseKey, sbKey);
   const status = document.getElementById('settings-status');
-  status.textContent = key ? 'Saved on this device ✓' : 'Cleared. Add a key to make stories.';
+  const where = supabaseOn() ? 'Stories will sync across devices ☁️' : 'Stories save on this device.';
+  status.textContent = (key ? 'Saved ✓ ' : 'Saved (no OpenRouter key yet). ') + where;
   status.className = 'sm-status ok';
+  renderLibrary();
 }
 
 // ---------- Custom-lesson field ----------
@@ -106,14 +223,16 @@ async function generateStory() {
     story.characters = characters;
     story.theme = theme;
 
-    // Saved by default.
-    const lib = loadLibrary();
-    lib.unshift(story);
-    saveLibrary(lib);
-    renderLibrary();
+    // Saved by default (cloud when configured, else this device).
+    const res = await STORE.add(story);
+    await renderLibrary();
 
     showLoading(false);
     document.getElementById('generate-btn').disabled = false;
+    if (res.warning) {
+      status.textContent = '⚠️ ' + res.warning;
+      status.className = 'sm-status';
+    }
     openReader(story.id);
   } catch (err) {
     showLoading(false);
@@ -223,14 +342,23 @@ function validateStory(story) {
 }
 
 // ---------- Library rendering ----------
-function renderLibrary() {
+async function renderLibrary() {
   const list = document.getElementById('library-list');
-  const lib = loadLibrary();
+  list.innerHTML = '<p class="library-empty">Loading stories… ⏳</p>';
+
+  const { list: lib, source, warning } = await STORE.list();
+  libraryCache = lib;
+
+  const badge = supabaseOn()
+    ? `<p class="sm-help" style="text-align:center;margin-bottom:8px;">${source === 'cloud' ? '☁️ Synced across your devices' : '📵 Offline — showing this device\'s copy'}</p>`
+    : '';
+
   if (lib.length === 0) {
-    list.innerHTML = '<p class="library-empty">No stories yet. Make your first one above! ✨</p>';
+    list.innerHTML = badge + '<p class="library-empty">No stories yet. Make your first one above! ✨</p>';
     return;
   }
-  list.innerHTML = lib.map((s) => `
+
+  list.innerHTML = badge + lib.map((s) => `
     <div class="library-item">
       <div class="lib-emoji">${escapeHtml(s.coverEmoji || '📖')}</div>
       <div class="lib-info">
@@ -243,15 +371,22 @@ function renderLibrary() {
       </div>
     </div>
   `).join('');
+
+  if (warning) {
+    const p = document.createElement('p');
+    p.className = 'sm-status';
+    p.textContent = '⚠️ ' + warning;
+    list.prepend(p);
+  }
 }
 
-function removeStory(id) {
-  const lib = loadLibrary();
-  const story = lib.find((s) => s.id === id);
+async function removeStory(id) {
+  const story = libraryCache.find((s) => s.id === id);
   const name = story ? story.title : 'this story';
   if (!confirm(`Remove "${name}" from the library?`)) return;
-  saveLibrary(lib.filter((s) => s.id !== id));
-  renderLibrary();
+  const res = await STORE.remove(id);
+  await renderLibrary();
+  if (res.warning) alert(res.warning);
 }
 
 // ---------- Reader ----------
@@ -259,7 +394,7 @@ let activeStory = null;
 let currentPage = 0;
 
 function openReader(id) {
-  const story = loadLibrary().find((s) => s.id === id);
+  const story = libraryCache.find((s) => s.id === id);
   if (!story) return;
   activeStory = story;
   currentPage = 0;
