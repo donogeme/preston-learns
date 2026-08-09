@@ -116,6 +116,52 @@ Preston helps count ladders, hoses, and rescued cats.
 ### Story 3: "Preston Helps the Garbage Truck" (later)
 Addition/subtraction with trash bags on the route.
 
+## ✨ Story Maker (generator)
+
+`stories/story-maker/` — an on-demand generator that writes brand-new short
+stories for Preston to read.
+
+- **Reading level:** easy English, words a 3-4 year old can sound out, short
+  sentences, lots of repetition.
+- **Input:** a story subject, optional characters, and a positive value/lesson
+  (being brave, sharing, being kind, …).
+- **Arc:** happy start → small gentle problem → warm ending that shows the
+  lesson, kept light-hearted to keep him turning pages.
+- **Visuals:** an emoji scene per page (no image API needed).
+- **Reading aids:** a 🔊 read-aloud button and tap-any-word-to-hear-it. Pure
+  reading — no quizzes or games.
+- **Library:** every story is **saved by default** and can be reread or
+  **removed** anytime. With Supabase configured it's one shared library across
+  all your devices; without it, it falls back to that device's `localStorage`.
+
+### Setup (one time per device)
+
+Open **⚙️ Setup** in the Story Maker. There are two parts:
+
+**1. Writing the stories (required).** Paste your
+[OpenRouter](https://openrouter.ai/keys) API key and pick a model (default
+`openai/gpt-4o-mini`). The key is saved **only on this device's**
+`localStorage` and is only ever sent to OpenRouter when generating a story.
+
+**2. Saving across devices (optional — Supabase).** Add a free Supabase
+project to keep one shared library on every device:
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard).
+2. In **SQL Editor**, run the contents of [`supabase/schema.sql`](supabase/schema.sql) once.
+   It creates a `stories` table and opens it to the project's anon key.
+3. In **Project Settings → API**, copy the **Project URL** and the **anon
+   public key** into ⚙️ Setup, then Save.
+
+Now every story is written to Supabase and shows up on any device you set up.
+If the network is down, the reader falls back to that device's cached copy.
+
+**Security note:** this is a small family setup. The anon key acts as the
+shared secret — it lives only in each device's Setup panel and is **not**
+committed to this repo, so only devices you configure can read/write the
+library. The OpenRouter key never leaves the device and is never stored in
+Supabase. For stronger protection you can enable Supabase Auth and tighten the
+policies in `schema.sql` to check `auth.uid()`.
+
 ## Audio Assets Needed
 
 ### From Grandparents (authentic!)
@@ -136,10 +182,16 @@ Addition/subtraction with trash bags on the route.
 preston-learns/
 ├── index.html          # Main entry
 ├── stories/
-│   └── fruit-stand/
+│   ├── fruit-stand/
+│   │   ├── index.html
+│   │   ├── story.js
+│   │   └── pages/
+│   └── story-maker/        # ✨ AI story generator (OpenRouter)
 │       ├── index.html
-│       ├── story.js
-│       └── pages/
+│       ├── story-maker.js
+│       └── story-maker.css
+├── supabase/
+│   └── schema.sql          # Shared story-library table (run once)
 ├── assets/
 │   ├── images/
 │   │   ├── color/      # Full color versions

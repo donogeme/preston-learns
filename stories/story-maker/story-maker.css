@@ -1,0 +1,236 @@
+/* Story Maker - generator + reader specific styles */
+/* Reuses shared classes from ../../css/style.css where possible */
+
+/* Cards for the maker form / settings / library */
+.sm-card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 5px 20px var(--shadow);
+  padding: 24px;
+  margin: 16px 0;
+}
+
+.sm-card h2 {
+  color: var(--primary);
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.sm-subhead {
+  color: var(--secondary);
+  font-size: 1.05rem;
+  margin: 22px 0 4px;
+  border-top: 2px solid #F0F0F0;
+  padding-top: 16px;
+}
+
+.sm-subhead:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 4px;
+}
+
+.sm-help {
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.sm-help a { color: var(--primary); }
+
+.sm-label {
+  display: block;
+  font-weight: 700;
+  color: var(--text);
+  margin: 14px 0 6px;
+}
+
+.sm-optional {
+  font-weight: 400;
+  color: #999;
+  font-size: 0.85rem;
+}
+
+.sm-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 1.1rem;
+  font-family: inherit;
+  border: 3px solid #E0E0E0;
+  border-radius: 15px;
+  background: #FCFCFC;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+
+.sm-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.sm-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.big-btn {
+  flex: 0 1 auto;
+  padding: 16px 40px;
+  font-size: 1.4rem;
+}
+
+.settings-toggle {
+  margin-left: auto;
+}
+
+.sm-status {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 1rem;
+  min-height: 1.2em;
+}
+
+.sm-status.error { color: #E23B3B; }
+.sm-status.ok { color: #4CA417; }
+
+/* Library */
+.library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.library-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #FCFCFC;
+  border: 3px solid #EEE;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.library-item .lib-emoji {
+  font-size: 2.4rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.library-item .lib-info {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.library-item .lib-title {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 1.15rem;
+}
+
+.library-item .lib-lesson {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.library-item .lib-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lib-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.lib-btn:active { transform: scale(0.96); }
+
+.lib-btn.read {
+  background: var(--secondary);
+  color: white;
+}
+
+.lib-btn.remove {
+  background: #F0F0F0;
+  color: #C0392B;
+}
+
+.library-empty {
+  color: #999;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Reader: tappable words (subtle, reading support, not a game) */
+.story-text.reader-text {
+  font-size: 1.9rem;
+  line-height: 1.7;
+  font-weight: 700;
+  color: var(--text);
+  padding: 10px 16px;
+}
+
+.word {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0 2px;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.word:hover { background: #FFF1C9; }
+
+.word.speaking {
+  background: var(--secondary);
+  color: white;
+}
+
+.reader-emoji {
+  font-size: 6rem;
+  line-height: 1.2;
+}
+
+@media (max-width: 600px) {
+  .story-text.reader-text { font-size: 1.5rem; }
+  .reader-emoji { font-size: 4.5rem; }
+  .sm-card { padding: 18px; }
+  .library-item .lib-actions { flex-direction: column; }
+}
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.loading-box {
+  background: white;
+  border-radius: 24px;
+  padding: 40px 48px;
+  text-align: center;
+}
+
+.loading-emoji {
+  font-size: 3rem;
+  animation: pulse 1s ease infinite;
+}
+
+.loading-box p {
+  margin-top: 16px;
+  font-size: 1.2rem;
+  color: var(--primary);
+  font-weight: 700;
+}
