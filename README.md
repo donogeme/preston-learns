@@ -2,6 +2,36 @@
 
 A bilingual (English/Cantonese) interactive storybook for Preston (age 3).
 
+## 🎪 Game portal (home page)
+
+`index.html` is Preston's game portal: one big tile per game or app, grouped
+into sections (Math games, Reading and words, Stories). It is phone first
+(2 tiles across), with 3–4 across on bigger screens. The language buttons at
+the top (Preston / 嫲嫲爺爺 / Español) set which language the stories open in.
+
+### Adding a new game
+
+Every tile comes from **`games.js`**. To add a game, copy one entry in
+`PRESTON_GAMES` and change it:
+
+```js
+{
+  title: "Dino Counting",
+  emoji: "🦕🔢",
+  blurb: "Count the dinosaurs!",
+  link: "games/dino-counting/index.html",   // or a full https:// link
+  section: "math",                           // math | reading | stories
+  color: "#3FA34D",
+  isNew: true                                // optional NEW badge
+}
+```
+
+- A game in this repo goes in its own folder under `games/` and links back
+  home with `../../index.html`.
+- A game hosted somewhere else (like Big Top Brain Games on claude.ai) uses its
+  full `https://` link and opens in a new tab.
+- To add a new section, add it to `PRESTON_SECTIONS` in the same file.
+
 ## About Preston
 
 - **Age:** 3 years old

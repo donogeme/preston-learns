@@ -2,231 +2,305 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Preston Learns 🍎🚒</title>
+  <meta name="theme-color" content="#FFF9E6">
+  <title>Preston's Games 🎪📚</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .welcome-emoji {
-      font-size: 4rem;
-      margin: 20px 0;
+    .portal {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
     }
-    .greeting {
-      font-size: 2rem;
-      color: var(--primary);
-      margin-bottom: 30px;
-    }
-    .mode-selector {
+
+    /* Header */
+    .portal-header {
       display: flex;
-      gap: 15px;
-      justify-content: center;
-      margin: 30px 0;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px 10px;
+    }
+    .portal-header img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #FBE3B8;
+      box-shadow: 0 4px 12px var(--shadow);
+      flex-shrink: 0;
+    }
+    .portal-header h1 {
+      font-size: 1.75rem;
+      line-height: 1.1;
+      color: var(--primary);
+    }
+    .portal-header p {
+      font-size: 1rem;
+      color: #777;
+      margin-top: 2px;
+    }
+
+    /* Language switch (stories use it) */
+    .lang-row {
+      display: flex;
+      gap: 8px;
       flex-wrap: wrap;
+      margin: 6px 0 4px;
     }
-    .mode-btn {
-      padding: 20px 30px;
-      font-size: 1.3rem;
-      border: 3px solid var(--primary);
-      border-radius: 20px;
-      background: white;
-      cursor: pointer;
-      transition: all 0.2s;
+    .lang-btn {
       font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--primary);
+      background: white;
+      color: var(--primary);
+      cursor: pointer;
+      min-height: 40px;
     }
-    .mode-btn:hover, .mode-btn.active {
+    .lang-btn.active {
       background: var(--primary);
       color: white;
-      transform: scale(1.05);
     }
-    .mode-btn .flag {
-      font-size: 2rem;
-      display: block;
+
+    /* Sections */
+    .section-title {
+      font-size: 1.3rem;
+      color: var(--text);
+      margin: 22px 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tiles: 2 across on a phone, more on bigger screens */
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 620px) {
+      .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    }
+    @media (min-width: 900px) {
+      .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: white;
+      background: var(--tile, var(--primary));
+      border-radius: 22px;
+      padding: 14px 12px 14px;
+      min-height: 160px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18), 0 8px 18px var(--shadow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+    }
+    .tile::after {
+      /* soft shine across the top */
+      content: "";
+      position: absolute;
+      inset: 0 0 55% 0;
+      background: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+    .tile:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 4px 10px var(--shadow);
+    }
+    @media (hover: hover) {
+      .tile:hover { transform: translateY(-3px); }
+    }
+    .tile-emoji {
+      font-size: 2.6rem;
+      line-height: 1.15;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      padding: 14px 4px;
       margin-bottom: 10px;
+      letter-spacing: 2px;
     }
-    .mode-description {
+    .tile-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .tile-blurb {
+      font-size: 0.88rem;
+      line-height: 1.3;
+      margin-top: 4px;
+      opacity: 0.95;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1;
+      background: #FFE14D;
+      color: #5A4300;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .away {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
       font-size: 0.9rem;
-      color: #666;
-      margin-top: 10px;
+      opacity: 0.85;
+    }
+
+    .grownups {
+      text-align: center;
+      color: #999;
+      font-size: 0.85rem;
+      margin-top: 30px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <h1 id="main-title">Preston Learns! 📚</h1>
-      <p class="subtitle" id="main-subtitle">Stories with 嫲嫲 and 爺爺</p>
+  <div class="portal">
+    <header class="portal-header">
+      <img src="assets/images/color/preston-celebrating-small.png" alt="Preston cheering" width="72" height="72">
+      <div>
+        <h1 id="title">Preston's Games!</h1>
+        <p id="subtitle">Pick a game to play</p>
+      </div>
     </header>
 
-    <main class="home">
-      <div class="welcome-emoji">👋</div>
-      <p class="greeting" id="greeting">Choose your mode:</p>
-      
-      <div class="mode-selector">
-        <button class="mode-btn" onclick="setMode('preston')">
-          <span class="flag">👦🇬🇧</span>
-          Preston
-          <div class="mode-description">Learn Cantonese</div>
-        </button>
-        <button class="mode-btn" onclick="setMode('grandparents')">
-          <span class="flag">👵👴🇭🇰</span>
-          嫲嫲 / 爺爺
-          <div class="mode-description">Learn English</div>
-        </button>
-        <button class="mode-btn" onclick="setMode('spanish')">
-          <span class="flag">🇪🇸</span>
-          Español
-          <div class="mode-description">Aprende cantonés</div>
-        </button>
-      </div>
+    <div class="lang-row" role="group" aria-label="Story language">
+      <button class="lang-btn" data-mode="preston">👦 Preston</button>
+      <button class="lang-btn" data-mode="grandparents">👵👴 嫲嫲 / 爺爺</button>
+      <button class="lang-btn" data-mode="spanish">🇪🇸 Español</button>
+    </div>
 
-      <div class="story-cards" id="story-cards" style="display: none;">
-        <a href="#" class="story-card" id="card-fruit">
-          <div class="emoji">🍎🍇🍌</div>
-          <h3 id="card-fruit-title">嫲嫲's Fruit Stand</h3>
-          <p id="card-fruit-desc">Learn fruit names!</p>
-        </a>
+    <main id="sections"></main>
 
-        <a href="#" class="story-card" id="card-firetruck">
-          <div class="emoji">🚒🔥🐱</div>
-          <h3 id="card-firetruck-title">Firetruck Rescue</h3>
-          <p id="card-firetruck-desc">Help rescue kitties and count!</p>
-        </a>
-
-        <a href="#" class="story-card" id="card-garbage">
-          <div class="emoji">🚛♻️📦</div>
-          <h3 id="card-garbage-title">Garbage Truck Day</h3>
-          <p id="card-garbage-desc">Learn adding and subtracting!</p>
-        </a>
-
-        <a href="#" class="story-card" id="card-mittens">
-          <div class="emoji">🐱🐟🍗</div>
-          <h3 id="card-mittens-title">Feeding Mittens</h3>
-          <p id="card-mittens-desc">Learn what cats can eat!</p>
-        </a>
-
-        <a href="#" class="story-card" id="card-baseball">
-          <div class="emoji">⚾🏏🏃</div>
-          <h3 id="card-baseball-title">Baseball Adventure</h3>
-          <p id="card-baseball-desc">Learn baseball words in Cantonese!</p>
-        </a>
-
-        <a href="games/vowel-sort/index.html" class="story-card">
-          <div class="emoji">🪄✨</div>
-          <h3>Magic E Adventure</h3>
-          <p>Learn how E changes words!</p>
-        </a>
-
-        <a href="stories/story-maker/index.html" class="story-card" id="card-story-maker">
-          <div class="emoji">✨📖✨</div>
-          <h3 id="card-story-maker-title">Story Maker</h3>
-          <p id="card-story-maker-desc">Make a brand new story to read!</p>
-        </a>
-      </div>
-    </main>
+    <p class="grownups">New game? Add it to <code>games.js</code> and it shows up here.</p>
   </div>
 
+  <script src="games.js"></script>
   <script>
-    const modes = {
-      preston: {
-        title: "Preston Learns! 📚",
-        subtitle: "Stories with 嫲嫲 and 爺爺",
-        greeting: "Hi Preston! 👋",
-        cards: {
-          fruit: { title: "嫲嫲's Fruit Stand", desc: "Learn fruit names in Cantonese!", href: "stories/fruit-stand/index.html?mode=preston" },
-          firetruck: { title: "Firetruck Rescue", desc: "Count and learn Cantonese!", href: "stories/firetruck/index.html?mode=preston" },
-          garbage: { title: "Garbage Truck Day", desc: "Math + Cantonese!", href: "stories/garbage-truck/index.html?mode=preston" },
-          mittens: { title: "Feeding Mittens", desc: "Learn what cats can eat!", href: "stories/feeding-mittens/index.html?mode=preston" },
-          baseball: { title: "Baseball Adventure", desc: "Baseball words in Cantonese!", href: "stories/baseball/index.html?mode=preston" }
-        }
-      },
-      grandparents: {
-        title: "學英文! 📚",
-        subtitle: "同 Preston 一齊學",
-        greeting: "你好! 👋",
-        cards: {
-          fruit: { title: "生果檔", desc: "學生果嘅英文!", href: "stories/fruit-stand/index.html?mode=grandparents" },
-          firetruck: { title: "消防車救援", desc: "數數同學英文!", href: "stories/firetruck/index.html?mode=grandparents" },
-          garbage: { title: "垃圾車日", desc: "數學同英文!", href: "stories/garbage-truck/index.html?mode=grandparents" },
-          mittens: { title: "餵貓仔", desc: "學貓可以食咩!", href: "stories/feeding-mittens/index.html?mode=grandparents" },
-          baseball: { title: "棒球大冒險", desc: "學棒球英文!", href: "stories/baseball/index.html?mode=grandparents" }
-        }
-      },
-      spanish: {
-        title: "Preston Aprende! 📚",
-        subtitle: "Cuentos con 嫲嫲 y 爺爺",
-        greeting: "¡Hola! 👋",
-        cards: {
-          fruit: { title: "El Puesto de Fruta", desc: "Aprende frutas en cantonés!", href: "stories/fruit-stand/index.html?mode=spanish" },
-          firetruck: { title: "Rescate de Bomberos", desc: "Cuenta y aprende cantonés!", href: "stories/firetruck/index.html?mode=spanish" },
-          garbage: { title: "Día del Camión de Basura", desc: "Matemáticas + cantonés!", href: "stories/garbage-truck/index.html?mode=spanish" },
-          mittens: { title: "Dando de Comer a Mittens", desc: "Aprende qué comen los gatos!", href: "stories/feeding-mittens/index.html?mode=spanish" },
-          baseball: { title: "Aventura de Béisbol", desc: "Palabras de béisbol en cantonés!", href: "stories/baseball/index.html?mode=spanish" }
-        }
-      }
+    const TEXT = {
+      preston:      { title: "Preston's Games!",   subtitle: "Pick a game to play",      newBadge: "NEW",   lang: "en" },
+      grandparents: { title: "Preston 嘅遊戲!",     subtitle: "揀一個遊戲玩",              newBadge: "新",    lang: "zh-HK" },
+      spanish:      { title: "¡Juegos de Preston!", subtitle: "Elige un juego",           newBadge: "NUEVO", lang: "es" }
     };
 
-    function setMode(mode) {
-      localStorage.setItem('learningMode', mode);
-      updateUI(mode);
+    function currentMode() {
+      const fromUrl = new URLSearchParams(location.search).get('mode');
+      const saved = fromUrl || localStorage.getItem('learningMode');
+      return TEXT[saved] ? saved : 'preston';
     }
 
-    function updateUI(mode) {
-      const m = modes[mode];
-      
-      if (!m) return;
-      
-      // Update header
-      document.getElementById('main-title').textContent = m.title;
-      document.getElementById('main-subtitle').textContent = m.subtitle;
-      document.getElementById('greeting').textContent = m.greeting;
-      
-      // Update cards
-      document.getElementById('card-fruit-title').textContent = m.cards.fruit.title;
-      document.getElementById('card-fruit-desc').textContent = m.cards.fruit.desc;
-      document.getElementById('card-fruit').href = m.cards.fruit.href;
-      
-      document.getElementById('card-firetruck-title').textContent = m.cards.firetruck.title;
-      document.getElementById('card-firetruck-desc').textContent = m.cards.firetruck.desc;
-      document.getElementById('card-firetruck').href = m.cards.firetruck.href;
-      
-      document.getElementById('card-garbage-title').textContent = m.cards.garbage.title;
-      document.getElementById('card-garbage-desc').textContent = m.cards.garbage.desc;
-      document.getElementById('card-garbage').href = m.cards.garbage.href;
-      
-      document.getElementById('card-mittens-title').textContent = m.cards.mittens.title;
-      document.getElementById('card-mittens-desc').textContent = m.cards.mittens.desc;
-      document.getElementById('card-mittens').href = m.cards.mittens.href;
-      
-      document.getElementById('card-baseball-title').textContent = m.cards.baseball.title;
-      document.getElementById('card-baseball-desc').textContent = m.cards.baseball.desc;
-      document.getElementById('card-baseball').href = m.cards.baseball.href;
+    function tileHref(game, mode) {
+      if (!game.useMode) return game.link;
+      const sep = game.link.includes('?') ? '&' : '?';
+      return `${game.link}${sep}mode=${encodeURIComponent(mode)}`;
+    }
 
-      // Story Maker card carries the mode so its Home button returns here correctly
-      document.getElementById('card-story-maker').href = `stories/story-maker/index.html?mode=${mode}`;
+    function render(mode) {
+      const t = TEXT[mode];
+      document.documentElement.lang = t.lang;
+      document.getElementById('title').textContent = t.title;
+      document.getElementById('subtitle').textContent = t.subtitle;
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        const on = b.dataset.mode === mode;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+      });
 
-      // Show story cards
-      document.getElementById('story-cards').style.display = 'flex';
-      document.getElementById('story-cards').style.flexDirection = 'column';
-      
-      // Update button states
-      const modeIndex = { preston: 0, grandparents: 1, spanish: 2 };
-      document.querySelectorAll('.mode-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', i === modeIndex[mode]);
+      const root = document.getElementById('sections');
+      root.replaceChildren();
+
+      const sections = window.PRESTON_SECTIONS || [];
+      const games = window.PRESTON_GAMES || [];
+      const known = new Set(sections.map(s => s.id));
+      // Games with a section that isn't listed still show, under "More games"
+      const all = sections.concat(
+        games.some(g => !known.has(g.section))
+          ? [{ id: '__more', emoji: '🎲', label: { preston: 'More games', grandparents: '更多遊戲', spanish: 'Más juegos' } }]
+          : []
+      );
+
+      all.forEach(section => {
+        const list = games.filter(g => section.id === '__more' ? !known.has(g.section) : g.section === section.id);
+        if (!list.length) return;
+
+        const h = document.createElement('h2');
+        h.className = 'section-title';
+        h.textContent = `${section.emoji} ${section.label[mode] || section.label.preston}`;
+        root.appendChild(h);
+
+        const grid = document.createElement('div');
+        grid.className = 'tiles';
+        list.forEach(game => {
+          const a = document.createElement('a');
+          a.className = 'tile';
+          a.href = tileHref(game, mode);
+          a.style.setProperty('--tile', game.color || 'var(--primary)');
+          const external = /^https?:\/\//.test(game.link);
+          if (external) { a.target = '_blank'; a.rel = 'noopener'; }
+
+          const title = (game.titles && game.titles[mode]) || game.title;
+          const blurb = (game.blurbs && game.blurbs[mode]) || game.blurb || '';
+
+          if (game.isNew) {
+            const b = document.createElement('span');
+            b.className = 'badge';
+            b.textContent = t.newBadge;
+            a.appendChild(b);
+          }
+          const e = document.createElement('div');
+          e.className = 'tile-emoji';
+          e.setAttribute('aria-hidden', 'true');
+          e.textContent = game.emoji || '🎮';
+          const ti = document.createElement('div');
+          ti.className = 'tile-title';
+          ti.textContent = title;
+          const bl = document.createElement('div');
+          bl.className = 'tile-blurb';
+          bl.textContent = blurb;
+          a.append(e, ti, bl);
+          if (external) {
+            const away = document.createElement('span');
+            away.className = 'away';
+            away.setAttribute('aria-label', 'opens in a new tab');
+            away.textContent = '↗';
+            a.appendChild(away);
+          }
+          grid.appendChild(a);
+        });
+        root.appendChild(grid);
       });
     }
 
-    // Check for saved mode or URL param on load
-    document.addEventListener('DOMContentLoaded', () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlMode = urlParams.get('mode');
-      const saved = urlMode || localStorage.getItem('learningMode');
-      const modeIndex = { preston: 0, grandparents: 1, spanish: 2 };
-      if (saved && modeIndex[saved] !== undefined) {
-        updateUI(saved);
-        document.querySelectorAll('.mode-btn')[modeIndex[saved]].classList.add('active');
-      }
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        localStorage.setItem('learningMode', b.dataset.mode);
+        render(b.dataset.mode);
+      });
     });
+
+    const startMode = currentMode();
+    localStorage.setItem('learningMode', startMode);
+    render(startMode);
   </script>
 </body>
 </html>
