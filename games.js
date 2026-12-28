@@ -35,6 +35,17 @@ window.PRESTON_GAMES = [
     blurbs: { grandparents: "十二個馬戲團數學遊戲!", spanish: "¡12 juegos de mate en el circo!" }
   },
   {
+    title: "Learning Math Path",
+    emoji: "🧮🗺️",
+    blurb: "Math lessons, one step at a time!",
+    link: "https://learning-math-path.vercel.app",
+    section: "math",
+    color: "#2E86DE",
+    isNew: true,
+    titles: { grandparents: "數學之路" },
+    blurbs: { grandparents: "一步一步學數學!", spanish: "¡Mate paso a paso!" }
+  },
+  {
     title: "Magic E Adventure",
     emoji: "🪄✨",
     blurb: "Learn how E changes words!",
