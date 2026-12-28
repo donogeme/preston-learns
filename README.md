@@ -7,7 +7,7 @@ A bilingual (English/Cantonese) interactive storybook for Preston (age 3).
 `index.html` is Preston's game portal: one big tile per game or app, grouped
 into sections (Math games, Reading and words, Stories). It is phone first
 (2 tiles across), with 3–4 across on bigger screens. The language buttons at
-the top (Preston / 嫲嫲爺爺 / Español) set which language the stories open in.
+the top (Preston / 嫲嫲爺爺; Español is hidden for now, see `index.html`) set which language the stories open in.
 
 ### Adding a new game
 
