@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Screen check</title>
+<style>body{margin:16px;background:#333;color:#fff;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:16px}iframe{border:0;background:#fff;display:block;border-radius:18px}</style>
+</head>
+<body>
+<!-- Shows every page of a story side by side at a phone's size.
+     tests/screens.html?src=stories/fruit-stand/index.html?mode=preston&from=1&to=11&w=390&h=760 -->
+<script>
+  const q = location.search.slice(1), get = (k, d) => (new RegExp('&' + k + '=(\\d+)').exec(q) || [, d])[1];
+  const src = decodeURIComponent((/src=([^&]+)/.exec(q) || [, 'index.html'])[1]);
+  for (let i = +get('from', 1); i <= +get('to', 1); i++) {
+    const box = document.createElement('div'), f = document.createElement('iframe');
+    f.width = get('w', 390); f.height = get('h', 760); f.src = `../${src}#page-${i}`;
+    box.append(`${src} ${i}`, f); document.body.appendChild(box);
+  }
+</script>
+</body>
+</html>

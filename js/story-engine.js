@@ -27,7 +27,9 @@
     const elder = mode === 'grandparents', spanish = mode === 'spanish';
     const voice = elder ? 'zh-HK' : spanish ? 'es-ES' : 'en-US';
     const kidPic = base + 'assets/images/color/preston-cutout.webp';
-    let at = 0;
+    // #page-5 opens the fifth page, so tests/screens.html can show every page at once
+    const asked = /^#page-(\d+)$/.exec(location.hash);
+    let at = asked ? Math.min(pages.length, Math.max(1, +asked[1])) - 1 : 0;
 
     const learned = key => elder ? vocab[key].english : vocab[key].chinese;
     const fill = line => esc(line).replace(/\{(\w+)\}/g, (_, k) => `<em>${esc(learned(k))}</em>`);

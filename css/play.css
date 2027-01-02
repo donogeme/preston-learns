@@ -59,7 +59,7 @@ svg { display: block; }
 @media (min-width: 720px) {
   .hero-in { min-height: 290px; }
   .hero .kid { right: 9%; width: 226px; }
-  .hero .clouds { left: 46%; top: 8%; width: 190px; }
+  .hero .clouds { left: 56%; top: 8%; width: 170px; }
   .hero h1, .hero p { max-width: none; }
   .hero h1 { padding-top: 34px; }
   .band h2 { font-size: 2.3rem; margin-bottom: 18px; }
