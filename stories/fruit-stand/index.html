@@ -2,41 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#6cc7e8">
   <title>嫲嫲's Fruit Stand | Preston Learns</title>
-  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/play.css">
 </head>
-<body class="story-mode">
-  <div class="app">
-    <div class="storybook">
-      <div class="storybook-header">
-        <button class="home-btn" onclick="goHome()">🏠 Home</button>
-      </div>
-      <div class="progress" id="progress"></div>
-      
-      <div class="story-page" id="story-content">
-        <!-- Content loaded by JS -->
-      </div>
-      
-      <div class="nav-buttons">
-        <button class="nav-btn prev" id="prev-btn" onclick="prevPage()">⬅️ Back</button>
-        <button class="nav-btn next" id="next-btn" onclick="nextPage()">Next ➡️</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Celebration Modal -->
-  <div class="celebration" id="celebration" style="display: none;">
-    <div class="celebration-content">
-      <h2>🎉 叻仔! Good job!</h2>
-      <div class="stars">⭐⭐⭐</div>
-      <p>You learned fruits with 嫲嫲!</p>
-      <br>
-      <button class="nav-btn next" onclick="goHome()">🏠 Home</button>
-    </div>
-  </div>
-
+<body>
+  <main id="game"></main>
+  <script src="../../js/art.js"></script>
+  <script src="../../js/story-engine.js"></script>
   <script src="story.js"></script>
+  <script>
+    const mode = new URLSearchParams(location.search).get('mode') || 'preston';
+    document.body.insertAdjacentHTML('afterbegin', ART.defs());
+    PrestonStory.start({
+      root: document.getElementById('game'), mode, base: '../../',
+      ...FRUIT_STAND(mode),
+      onHome: () => { location.href = `../../index.html?mode=${encodeURIComponent(mode)}`; }
+    });
+  </script>
 </body>
 </html>
