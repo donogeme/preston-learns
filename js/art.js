@@ -156,7 +156,7 @@
     counterGrandma: `<rect width="400" height="400" fill="url(#pa-mint)"/><path d="M0 250c90-60 170-44 230-10 60-30 110-30 170-8v168H0Z" fill="#a9dcb0"/><g transform="translate(92 74) scale(.9)">${GRANDMA}</g>
       <rect y="296" width="400" height="104" fill="url(#pa-wood)"/><path d="M0 346h400" stroke="#8a4f24" stroke-width="5" opacity=".5"/><rect y="288" width="400" height="20" fill="#eab06e"/>${awning(54, 9, 44.5)}`,
     // Preston and grandma together
-    together: `<rect width="400" height="400" fill="url(#pa-dusk)"/><circle cx="200" cy="190" r="170" fill="#fff" opacity=".25"/><path d="M0 320c120-36 280-36 400 0v80H0Z" fill="url(#pa-hill)"/><g transform="translate(178 128) scale(1.02)">${GRANDMA}</g>`
+    together: `<rect width="400" height="400" fill="url(#pa-dusk)"/><circle cx="200" cy="190" r="170" fill="#fff" opacity=".25"/><path d="M0 320c120-36 280-36 400 0v80H0Z" fill="url(#pa-hill)"/><g transform="translate(166 178) scale(.86)">${GRANDMA}</g>`
   };
 
   /* ---------- button icons (24 x 24) ---------- */

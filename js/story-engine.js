@@ -27,7 +27,7 @@
     const elder = mode === 'grandparents', spanish = mode === 'spanish';
     const voice = elder ? 'zh-HK' : spanish ? 'es-ES' : 'en-US';
     const kidPic = base + 'assets/images/color/preston-cutout.webp';
-    // #page-5 opens the fifth page, so tests/screens.html can show every page at once
+    // #page-5 opens the fifth page (one past the last opens the party), so tests/screens.html can show every page at once
     const asked = /^#page-(\d+)$/.exec(location.hash);
     let at = asked ? Math.min(pages.length, Math.max(1, +asked[1])) - 1 : 0;
 
@@ -64,11 +64,12 @@
     }
 
     function things(name, n, tap) {
-      const row = tap && n > 3 ? 3 : n;
-      const list = Array.from({ length: n }, (_, i) => tap
+      // four or more to count stand on two shelves, so each one stays big enough to tap
+      const up = tap && n > 3 ? Math.floor(n / 2) : 0, row = n - up;
+      const list = (from, to) => Array.from({ length: to - from }, (_, k) => k + from).map(i => tap
         ? `<button class="thing" style="--i:${i}" aria-label="${i + 1}">${ART.sprite(name)}</button>`
         : `<div class="thing" style="--i:${i}">${ART.sprite(name)}</div>`).join('');
-      return `<div class="show${tap ? ' tap' : ''}" style="--row:${Math.max(row, 2)};--rows:${Math.ceil(n / row)}">${list}</div>`;
+      return `<div class="show${tap ? ' tap' : ''}" style="--row:${Math.max(row, 2)};--rows:${up ? 2 : 1}">${up ? `<div class="shelf">${list(0, up)}</div>` : ''}<div>${list(up, n)}</div></div>`;
     }
 
     function draw() {
@@ -132,6 +133,7 @@
       else if ((b = hit('[data-next]'))) { if (b.disabled) return; if (at < pages.length - 1) { at++; draw(); } else party(); }
     };
     draw();
+    if (asked && +asked[1] > pages.length) party();
   }
 
   window.PrestonStory = { start };
