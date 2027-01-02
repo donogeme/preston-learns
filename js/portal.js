@@ -61,6 +61,8 @@
     document.getElementById('title').textContent = t.title;
     document.getElementById('subtitle').textContent = t.subtitle;
 
+    document.getElementById('langs').replaceChildren(switcher(mode, t));
+
     const sections = window.PRESTON_SECTIONS || [], games = window.PRESTON_GAMES || [];
     const known = new Set(sections.map(s => s.id));
     // Games with a section that isn't listed still show, under "More games"
@@ -69,11 +71,10 @@
       .filter(s => s.list.length);
 
     const root = document.getElementById('sections');
-    root.replaceChildren(...all.map((s, i) => {
+    root.replaceChildren(...all.map(s => {
       const band = el('section', 'band'), inner = el('div', 'band-in'), grid = el('div', 'tiles');
       band.style.setProperty('--band', s.color[0]);
       band.style.setProperty('--band-deep', s.color[1]);
-      if (!i) inner.appendChild(switcher(mode, t));
       inner.appendChild(el('h2', '', s.label[mode] || s.label.preston));
       grid.append(...s.list.map(g => tile(g, mode, t)));
       inner.appendChild(grid);

@@ -66,7 +66,7 @@
       const list = Array.from({ length: n }, (_, i) => tap
         ? `<button class="thing" style="--i:${i}" aria-label="${i + 1}">${ART.sprite(name)}</button>`
         : `<div class="thing" style="--i:${i}">${ART.sprite(name)}</div>`).join('');
-      return `<div class="show" style="--row:${Math.max(row, 2)};--rows:${Math.ceil(n / row)}">${list}</div>`;
+      return `<div class="show${tap ? ' tap' : ''}" style="--row:${Math.max(row, 2)};--rows:${Math.ceil(n / row)}">${list}</div>`;
     }
 
     function draw() {
